@@ -51,9 +51,7 @@ function lookupChanges(onFieldChange: Mock<FieldChange>): unknown[] {
 }
 
 /** Run the derive handler and return the field changes it sends, in order. */
-async function deriveFieldChanges(
-  expectedCalls: number,
-): Promise<unknown[][]> {
+async function deriveFieldChanges(expectedCalls: number): Promise<unknown[][]> {
   const onFieldChange = vi.fn();
   const { result } = renderHook(() => useSellerGeolocate(onFieldChange));
 
