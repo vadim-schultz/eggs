@@ -12,9 +12,7 @@ import {
 import { useGeolocation } from "@/features/location/hooks/useGeolocation";
 import { useListingsNear } from "@/features/browse/hooks/useListingsNear";
 import type { ConfirmedPin } from "@/features/location/types/place";
-import { DEFAULT_MAP_CENTER } from "@/lib/geo/constants";
-
-const DEFAULT_RADIUS_M = 5000;
+import { BUYER_RADIUS_M, DEFAULT_MAP_CENTER } from "@/lib/geo/constants";
 
 export default function BuyerTab() {
   const {
@@ -24,7 +22,6 @@ export default function BuyerTab() {
   } = useGeolocation(DEFAULT_MAP_CENTER);
   const [manualCenter, setManualCenter] = useState<ConfirmedPin | null>(null);
   const [locationQuery, setLocationQuery] = useState("");
-  const [radiusM, setRadiusM] = useState(DEFAULT_RADIUS_M);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { session } = useSession();
   const { open, openDetailDialog, openHereDialog } = useAppDialog();
@@ -44,7 +41,7 @@ export default function BuyerTab() {
   const center = manualCenter ?? geoCenter;
   const fitGermany = !manualCenter && !geoGranted;
   const showUserMarker = Boolean(manualCenter) || geoGranted;
-  const { listings } = useListingsNear(center, radiusM);
+  const { listings } = useListingsNear(center, BUYER_RADIUS_M);
 
   function selectListing(id: string) {
     setSelectedId(id);
@@ -63,7 +60,7 @@ export default function BuyerTab() {
     onSelect: selectListing,
     fitGermany,
     showUserMarker,
-    radiusM,
+    radiusM: BUYER_RADIUS_M,
     onUserMarkerClick: openHereDialog,
   });
 
@@ -71,8 +68,6 @@ export default function BuyerTab() {
     <Stack gap="4">
       <AuthButton />
       <BuyerSearchRows
-        radiusM={radiusM}
-        onRadiusChange={setRadiusM}
         locationQuery={locationQuery}
         onLocationQueryChange={setLocationQuery}
         manualCenter={manualCenter}

@@ -98,23 +98,6 @@ describe("BuyerTab", () => {
     });
   });
 
-  it("renders the Umkreis control with default radius 5 km", () => {
-    useListingsNearMock.mockReturnValue({
-      listings: [],
-      loading: false,
-      error: false,
-    });
-
-    renderBuyerTab();
-
-    expect(screen.getByText("Umkreis")).toBeInTheDocument();
-    expect(
-      document.querySelector('[data-scope="slider"][data-part="root"]'),
-    ).toBeInTheDocument();
-    expect(screen.getByText("5 km")).toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "Umkreis" })).toBeNull();
-  });
-
   it("searches within the fixed 5 km radius", () => {
     useListingsNearMock.mockReturnValue({
       listings: [],

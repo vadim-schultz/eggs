@@ -14,3 +14,6 @@ export function germanyCenter(): GeoPoint {
 
 /** Default map center when no user location is available. */
 export const DEFAULT_MAP_CENTER: GeoPoint = germanyCenter();
+
+/** Buyer search radius in meters. Fixed; the buyer panel has no control for it. */
+export const BUYER_RADIUS_M = 5000;
