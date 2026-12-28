@@ -105,7 +105,7 @@ describe("PostListing", () => {
     expect(rpcMock).not.toHaveBeenCalled();
   });
 
-  it('calls supabase.rpc("create_listing", ...) with the confirmed fields and opens the detail dialog for the new listing', async () => {
+  it("posts the device position and town name once derived", async () => {
     rpcMock.mockResolvedValue({ data: { id: "listing-1" }, error: null });
     const onCreated = vi.fn();
     renderPostListing(onCreated);
@@ -137,6 +137,28 @@ describe("PostListing", () => {
     });
     expect(onCreated).toHaveBeenCalledWith("listing-1");
     expect(screen.getByTestId("egg-burst")).toBeInTheDocument();
+  });
+
+  it("disables submit when the place name is missing", async () => {
+    renderPostListing();
+    fireEvent.change(screen.getByLabelText("Preis pro Ei (€)"), {
+      target: { value: "4" },
+    });
+    fireEvent.change(screen.getByLabelText("Kontakthinweis für Käufer"), {
+      target: { value: "Ring the bell" },
+    });
+    await deriveLocation(null);
+
+    const submit = screen.getByRole("button", {
+      name: "Angebot veröffentlichen",
+    });
+    expect(submit).toBeDisabled();
+    fireEvent.click(submit);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(rpcMock).not.toHaveBeenCalled();
   });
 
   it("renders price in KeyValueRow and Ort row with the target icon", () => {
