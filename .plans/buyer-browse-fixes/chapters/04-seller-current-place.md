@@ -125,7 +125,12 @@ Expected: the narrow suites pass, the grep prints `no matches`, and `./ci.sh` ex
 
 ## Refactor report
 
-_Pending. Audit `PostListing.tsx`, `PostListingForm.tsx`, `useSellerGeolocate.ts`, and `postListingMappers.ts`. Record each line count, the shared derive shape with `useCurrentPlace`, and the outcome. Write "no refactor needed" with the reason if nothing changed._
+- `postListingMappers.ts` (41 lines): nesting 0. `labelFromLookup` is one two-arm ternary. No change.
+- `PostListingForm.tsx` (123 lines, was 125): nesting 1 (JSX). The three error-text conditionals share a shape but sit in different wrappers, so no helper was extracted. Trigger: a fourth error field. No change.
+- `useSellerGeolocate.ts` (49 lines): the derive shape (loading, then lookup, then named or failed) matches `useCurrentPlace.resolvePlace`. The two use different cancellation: the seller uses a counter, the buyer uses an effect cleanup. Two variants may stay inline under the rule. The shared helper is deferred as a follow-up, not done here. The superseded-lookup guard added `startDerive` (data-design fix, `226bcf1`), one concern each. Nesting 1.
+- `PostListing.tsx` (81 lines): `canSubmit` is a two-operand expression. Nesting 2 at most, and the callback was there before. No change.
+- `geocodeApi.ts`: reduced from 74 to 32 lines. Deletions only.
+- Gate: `./ci.sh @ 226bcf1`, exit 0 (71 files, 289 tests, build). The merged loop head is `735c13e`, and it passes the same gate (see ledger).
 
 ## Git workflow
 
