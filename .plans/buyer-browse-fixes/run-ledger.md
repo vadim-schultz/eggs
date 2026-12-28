@@ -1,15 +1,17 @@
 # Buyer and seller live location, expiry, and fixed radius - run ledger
 
-Nothing has run. The read-only live check (D1) is recorded below.
+Loop started on 2026-12-28. Loop branch `feat/plans-buyer-browse-fixes` cut from `main` at `28657dc`. Batch 1 (C1, C2) is in progress. The read-only live check (D1) is recorded below.
+
+Open-question defaults in effect: O1 is 24 hours after posting (D12). O2 is `v0.2.0` (D11). O3 is open and blocks C5.
 
 ## Chapter status
 
 | Chapter | Status | Commit | Local gate | Remote CI | Pull request |
 | --- | --- | --- | --- | --- | --- |
-| C1 Expiry guard | pending | - | - | not run (policy) | none (integrated locally) |
-| C2 Fixed 5 km radius | pending | - | - | not run (policy) | none (integrated locally) |
-| C3 Current place (buyer) | pending | - | - | not run (policy) | none (integrated locally) |
-| C4 Current place (seller) | pending | - | - | not run (policy) | none (integrated locally) |
+| C1 Expiry guard | in progress (batch 1, worktree `/mnt/projects/eggs-worktrees/buyer-expiry-guard`) | - | - | not run (policy) | none (integrated locally) |
+| C2 Fixed 5 km radius | in progress (batch 1, worktree `/mnt/projects/eggs-worktrees/buyer-fixed-radius`) | - | - | not run (policy) | none (integrated locally) |
+| C3 Current place (buyer) | pending (after C2) | - | - | not run (policy) | none (integrated locally) |
+| C4 Current place (seller) | pending (after C3) | - | - | not run (policy) | none (integrated locally) |
 | C5 Live schema parity | blocked (O3: the user runs `supabase db push`) | - | - | not applicable | none |
 | C6 Release | pending | - | `./ci.sh` @ - | not verified | - |
 | Final gate | pending | - | `./ci.sh` @ - | not verified | - |
