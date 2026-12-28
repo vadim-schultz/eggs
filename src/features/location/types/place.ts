@@ -1,11 +1,4 @@
-/** A geocoded place suggestion from search. */
-export interface PlaceCandidate {
-  label: string;
-  lat: number;
-  lng: number;
-}
-
-/** User-confirmed map coordinates. */
+/** Device map coordinates the user confirmed. */
 export interface ConfirmedPin {
   lat: number;
   lng: number;

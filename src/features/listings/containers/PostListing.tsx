@@ -18,7 +18,7 @@ const initialFormState: PostListingFormState = {
   eggCount: 1,
   unit: "each",
   priceEuros: "",
-  locationQuery: "",
+  placeLookup: { status: "idle" },
   pin: null,
   contactNote: "",
 };
@@ -42,10 +42,12 @@ export default function PostListing({ onCreated }: PostListingProps) {
 
   const requestGeolocation = useSellerGeolocate(updateField);
 
+  const canSubmit = form.pin !== null && form.placeLookup.status === "named";
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const pin = form.pin;
-    if (!pin) return;
+    if (!canSubmit || pin === null) return;
 
     const input = toListingInput(form);
     const validationErrors = validateListingInput(input);
@@ -71,6 +73,7 @@ export default function PostListing({ onCreated }: PostListingProps) {
         onFieldChange={updateField}
         onSubmit={handleSubmit}
         onRequestGeolocation={requestGeolocation}
+        canSubmit={canSubmit}
       />
       <EggBurst active={burst} count={6} onDone={() => setBurst(false)} />
     </>

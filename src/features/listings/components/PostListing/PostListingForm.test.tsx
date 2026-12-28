@@ -11,7 +11,7 @@ const baseForm: PostListingFormState = {
   eggCount: 5,
   unit: "each",
   priceEuros: "",
-  locationQuery: "",
+  placeLookup: { status: "idle" },
   pin: null,
   contactNote: "",
 };
@@ -26,12 +26,37 @@ function renderForm(form: PostListingFormState = baseForm) {
         submitting={false}
         onFieldChange={vi.fn()}
         onSubmit={vi.fn<(event: FormEvent) => void>()}
+        onRequestGeolocation={vi.fn()}
+        canSubmit={false}
       />
     </ChakraProvider>,
   );
 }
 
 describe("PostListingForm", () => {
+  it("shows the derived town name and the target icon", () => {
+    renderForm({
+      ...baseForm,
+      placeLookup: { status: "named", name: "Uelzen" },
+    });
+
+    expect(screen.getByText("Uelzen")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Standort vom Browser" }),
+    ).toBeVisible();
+  });
+
+  it("renders no combobox and no manual coordinate fields", () => {
+    renderForm({
+      ...baseForm,
+      placeLookup: { status: "named", name: "Uelzen" },
+    });
+
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByLabelText("Breitengrad")).toBeNull();
+    expect(screen.queryByLabelText("Längengrad")).toBeNull();
+  });
+
   it("shows 6 and 10 carton prices for a valid per-egg price", () => {
     renderForm({ ...baseForm, priceEuros: "0.35" });
 

@@ -34,7 +34,6 @@ vi.mock("@/features/listings/hooks/useBuyerReservations", () => ({
 
 vi.mock("@/features/location/services/geocodeApi", () => ({
   reverseMunicipality: reverseMunicipalityMock,
-  searchPlace: vi.fn(),
 }));
 
 vi.mock("@/features/auth/hooks/useSession", () => ({
