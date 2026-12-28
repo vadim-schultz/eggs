@@ -83,7 +83,9 @@ Expected: the browse service tests pass, and `./ci.sh` exits 0.
 
 ## Refactor report
 
-_Pending. Fill in after the green step: list each file and the containing unit you audited (`listingVisibility.ts`, `browseApi.ts`), the line count, the nesting depth, and the outcome. Write "no refactor needed" with the reason if nothing changed._
+- `listingVisibility.ts` (10 lines), `isVisibleListing`: one boolean expression, nesting depth 0, no `if` arms, no boolean parameters. No refactor needed.
+- `browseApi.ts`, `fetchListingsNear` (about 19 lines with its signature): nesting depth 1 (the pre-existing error guard). Smell: `new Date()` evaluated per row inside the filter. Applied Extract Variable, so the clock is read once per fetch (`be573db`). The cast from the untyped Supabase client is pre-existing and was left as it is.
+- Gate: `./ci.sh @ 544487d`, exit 0.
 
 ## Git workflow
 

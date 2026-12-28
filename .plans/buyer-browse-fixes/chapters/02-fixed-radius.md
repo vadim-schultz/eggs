@@ -91,7 +91,10 @@ Expected: the BuyerTab tests pass. The grep prints `no matches`. `./ci.sh` exits
 
 ## Refactor report
 
-_Pending. Audit `BuyerTab.tsx` (the containing component), `BuyerSearchRows.tsx`, and `constants.ts`. Record the line count of `BuyerTab.tsx`, and state whether any `useState` or branch remains that exists only for the radius._
+- `BuyerSearchRows.tsx` (33 lines): Lazy Element, a fragment around one row left over from the two-row layout. Removed in `d598d25`.
+- `BuyerTab.tsx` (85 lines; component body 69 lines): no radius-only state remains. The remaining `useState` calls (`manualCenter`, `locationQuery`, `selectedId`) belong to the location row that C3 replaces, or to selection. Observed Long Function in the component body, not split here. C3 edits this file next, so revisit it there.
+- `constants.ts` (19 lines): no smell.
+- Gate: `./ci.sh @ 40e7161`, exit 0 (68 files, 270 tests, build).
 
 ## Git workflow
 
