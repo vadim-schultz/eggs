@@ -41,7 +41,6 @@ export const strings = {
   "post.errors.locationLabel": "Bitte gib einen Ort an.",
   "post.errors.contactNote": "Bitte gib einen Kontakthinweis an.",
   "home.heading": "Eier in deiner Nähe",
-  "home.radius.label": "Umkreis",
   "home.empty":
     "Keine Angebote in diesem Umkreis gefunden. Die Hühner streiken wohl! 🐔",
   "map.youAreHere": "Du bist hier",
