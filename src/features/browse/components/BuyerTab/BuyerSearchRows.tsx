@@ -19,17 +19,15 @@ export default function BuyerSearchRows({
   onRequestGeolocation,
 }: BuyerSearchRowsProps) {
   return (
-    <>
-      <KeyValueRow label={t("post.location.shortLabel")}>
-        <LocationPicker
-          query={locationQuery}
-          onQueryChange={onLocationQueryChange}
-          confirmed={manualCenter}
-          onConfirm={onConfirmLocation}
-          onRequestGeolocation={onRequestGeolocation}
-          embedInRow
-        />
-      </KeyValueRow>
-    </>
+    <KeyValueRow label={t("post.location.shortLabel")}>
+      <LocationPicker
+        query={locationQuery}
+        onQueryChange={onLocationQueryChange}
+        confirmed={manualCenter}
+        onConfirm={onConfirmLocation}
+        onRequestGeolocation={onRequestGeolocation}
+        embedInRow
+      />
+    </KeyValueRow>
   );
 }
