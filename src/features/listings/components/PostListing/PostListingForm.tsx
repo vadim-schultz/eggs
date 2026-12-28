@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 import { Button, Field, Input, Stack, Text, Textarea } from "@chakra-ui/react";
 
 import KeyValueRow from "@/components/ui/KeyValueRow";
-import LocationPicker from "@/features/location/components/LocationPicker";
+import CurrentPlace from "@/features/location/components/CurrentPlace";
 import type { ListingInputErrors } from "@/features/listings/types/listingInput";
 import { cartonPriceCents } from "@/features/listings/utils/carton";
 import { formatPrice } from "@/features/listings/utils/formatListing";
@@ -21,7 +21,8 @@ export interface PostListingFormProps {
     value: PostListingFormState[K],
   ) => void;
   onSubmit: (event: FormEvent) => void;
-  onRequestGeolocation?: () => void;
+  onRequestGeolocation: () => void;
+  canSubmit: boolean;
 }
 
 function cartonHintFor(priceEuros: string): string | null {
@@ -43,6 +44,7 @@ export default function PostListingForm({
   onFieldChange,
   onSubmit,
   onRequestGeolocation,
+  canSubmit,
 }: PostListingFormProps) {
   const cartonHint = cartonHintFor(form.priceEuros);
 
@@ -82,13 +84,9 @@ export default function PostListingForm({
         </KeyValueRow>
 
         <KeyValueRow label={t("post.location.shortLabel")}>
-          <LocationPicker
-            query={form.locationQuery}
-            onQueryChange={(value) => onFieldChange("locationQuery", value)}
-            confirmed={form.pin}
-            onConfirm={(pin) => onFieldChange("pin", pin)}
-            onRequestGeolocation={onRequestGeolocation}
-            embedInRow
+          <CurrentPlace
+            lookup={form.placeLookup}
+            onDerive={onRequestGeolocation}
           />
         </KeyValueRow>
 
@@ -116,7 +114,7 @@ export default function PostListingForm({
 
         {submitError && <Text color="fg.error">{t("post.submitError")}</Text>}
 
-        <Button type="submit" disabled={!form.pin || submitting}>
+        <Button type="submit" disabled={!canSubmit || submitting}>
           {t("post.submit")}
         </Button>
       </Stack>

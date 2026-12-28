@@ -19,6 +19,7 @@
 | D13 | When a listing expires, its unsold eggs stop counting in every total. No egg count is restored. | The owner confirmed this default: "nobody actually knows, why should we try to reign in the chaos." | C1, C5 |
 | D14 | Reservation and partial-reserve code is out of scope. The owner's remark about counting eggs was read as the expiry rule (D12, D13), not a rewrite of reservations. | Keeps the change small. | all |
 | D15 | Deleted in C4 once they have no callers: `LocationPicker/`, `PlaceCombobox/`, `useSearchCandidates.ts`, `searchPlace`, `reverseGeocode`, the `PlaceCandidate` type, and the unused location strings. `ConfirmedPin` stays, because the device position still uses it. | Dead code after the change. | C4 |
+| D16 | `src/features/browse/hooks/useListingsNear.test.ts` joins C1's edit list. Its happy-path fixture `[{ id: "listing-1" }]` is not a visible listing, so the C1 guard drops it and the test fails. The fixture becomes a visible `ListingNear` row. The assertion (`toEqual(listings)`) is unchanged. No other chapter touches the hook. | The hook test checks that the RPC result passes through. The guard now changes that result, so the fixture must be a visible row for the test to keep checking pass-through. Found at the C1 gate, not in the plan. | C1 |
 
 ## Open
 

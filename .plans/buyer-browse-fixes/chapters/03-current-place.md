@@ -114,7 +114,14 @@ Expected: the narrow suites pass, the grep prints `no matches`, and `./ci.sh` ex
 
 ## Refactor report
 
-_Pending. Audit `BuyerTab.tsx` (the containing component), `BuyerSearchRows.tsx`, `CurrentPlace.tsx`, `useCurrentPlace.ts`, and `municipality.ts`. Record each line count, the nesting depth in the hook, and whether `pickMunicipality` stayed a lookup. Write "no refactor needed" with the reason if nothing changed._
+- `municipality.ts` (25 lines): nesting 0. `pickMunicipality` stays a lookup over the ordered `MUNICIPALITY_KEYS`. Split a nested chained call into a names step and a `find` step (`2ddf167`).
+- `geocodeApi.ts` (74 lines, module): `reverseMunicipality` at nesting 1. Extracted `municipalityUrl` for the 8-line URL build (`e99a5b9`).
+- `CurrentPlace.tsx` (54 lines): the three-arm `PlaceName` became one named view per status and a status-keyed record `PLACE_VIEWS`, which dispatches with no `if`, `else`, or `switch` (`3bbdedc`). One two-arm narrowing ternary remains in `renderNamed`. TypeScript needs it, because a union value cannot be passed to a record of narrowed views.
+- `useCurrentPlace.ts` (53 lines): nesting 1. Two arms: the null guard and the name ternary, plus the settle guard. `resolvePlace` body is about 13 lines, above the 5-line aim. No change.
+- `BuyerSearchRows.tsx` (20 lines, was 33): no change.
+- `BuyerTab.tsx` (64 lines, was 86): nesting 1. No change.
+- Accepted limit: the unmount test in `useCurrentPlace.test.ts` cannot fail, because React 19 drops the update silently. The cleanup stays.
+- Gate: `./ci.sh @ b867f53`, exit 0 (72 files, 289 tests, build).
 
 ## Git workflow
 

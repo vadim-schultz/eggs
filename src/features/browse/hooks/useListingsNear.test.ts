@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 
+import type { ListingNear } from "@/features/listings/types/listing";
+
 import { useListingsNear } from "./useListingsNear";
 
 const { rpcMock } = vi.hoisted(() => ({ rpcMock: vi.fn() }));
@@ -8,6 +10,8 @@ const { rpcMock } = vi.hoisted(() => ({ rpcMock: vi.fn() }));
 vi.mock("@/lib/supabaseClient", () => ({
   supabase: { rpc: rpcMock },
 }));
+
+const HOUR_MS = 60 * 60_000;
 
 describe("useListingsNear", () => {
   beforeEach(() => {
@@ -28,7 +32,7 @@ describe("useListingsNear", () => {
   });
 
   it("exposes loading then the resolved listings", async () => {
-    const listings = [{ id: "listing-1" }];
+    const listings = [listingRow({ id: "listing-1" })];
     rpcMock.mockResolvedValue({ data: listings, error: null });
 
     const { result } = renderHook(() =>
@@ -57,3 +61,22 @@ describe("useListingsNear", () => {
     expect(result.current.listings).toEqual([]);
   });
 });
+
+function listingRow(overrides: Partial<ListingNear>): ListingNear {
+  return {
+    id: "listing-1",
+    seller_id: "seller-1",
+    egg_count: 6,
+    unit: "dozen",
+    price_per_egg_cents: 50,
+    currency: "EUR",
+    location_label: "Berlin",
+    note: null,
+    status: "active",
+    created_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + HOUR_MS).toISOString(),
+    lat: 52.52,
+    lng: 13.405,
+    ...overrides,
+  };
+}
