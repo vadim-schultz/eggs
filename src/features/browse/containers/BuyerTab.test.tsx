@@ -281,9 +281,7 @@ describe("BuyerTab", () => {
     renderBuyerTab();
 
     expect(screen.queryByRole("combobox")).toBeNull();
-    expect(
-      screen.queryByPlaceholderText(t("location.searchPlaceholder")),
-    ).toBeNull();
+    expect(screen.queryByPlaceholderText("Ort suchen …")).toBeNull();
   });
 
   it("does not render the searchInstead copy", () => {

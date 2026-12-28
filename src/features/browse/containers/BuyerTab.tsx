@@ -10,8 +10,8 @@ import {
   BuyerSearchRows,
 } from "@/features/browse/components/BuyerTab";
 import { useGeolocation } from "@/features/location/hooks/useGeolocation";
+import { useCurrentPlace } from "@/features/location/hooks/useCurrentPlace";
 import { useListingsNear } from "@/features/browse/hooks/useListingsNear";
-import type { ConfirmedPin } from "@/features/location/types/place";
 import { BUYER_RADIUS_M, DEFAULT_MAP_CENTER } from "@/lib/geo/constants";
 
 export default function BuyerTab() {
@@ -20,8 +20,7 @@ export default function BuyerTab() {
     geoGranted,
     requestLocation,
   } = useGeolocation(DEFAULT_MAP_CENTER);
-  const [manualCenter, setManualCenter] = useState<ConfirmedPin | null>(null);
-  const [locationQuery, setLocationQuery] = useState("");
+  const lookup = useCurrentPlace(geoGranted ? geoCenter : null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { session } = useSession();
   const { open, openDetailDialog, openHereDialog } = useAppDialog();
@@ -32,34 +31,20 @@ export default function BuyerTab() {
     }
   }, [open]);
 
-  useEffect(() => {
-    if (geoGranted) {
-      setManualCenter(null);
-    }
-  }, [geoGranted, geoCenter.lat, geoCenter.lng]);
-
-  const center = manualCenter ?? geoCenter;
-  const fitGermany = !manualCenter && !geoGranted;
-  const showUserMarker = Boolean(manualCenter) || geoGranted;
-  const { listings } = useListingsNear(center, BUYER_RADIUS_M);
+  const { listings } = useListingsNear(geoCenter, BUYER_RADIUS_M);
 
   function selectListing(id: string) {
     setSelectedId(id);
     openDetailDialog(id);
   }
 
-  function handleRequestGeolocation() {
-    setManualCenter(null);
-    requestLocation();
-  }
-
   usePublishBackgroundMap({
-    center,
+    center: geoCenter,
     listings,
     selectedId,
     onSelect: selectListing,
-    fitGermany,
-    showUserMarker,
+    fitGermany: !geoGranted,
+    showUserMarker: geoGranted,
     radiusM: BUYER_RADIUS_M,
     onUserMarkerClick: openHereDialog,
   });
@@ -67,13 +52,7 @@ export default function BuyerTab() {
   return (
     <Stack gap="4">
       <AuthButton />
-      <BuyerSearchRows
-        locationQuery={locationQuery}
-        onLocationQueryChange={setLocationQuery}
-        manualCenter={manualCenter}
-        onConfirmLocation={setManualCenter}
-        onRequestGeolocation={handleRequestGeolocation}
-      />
+      <BuyerSearchRows lookup={lookup} onDerive={requestLocation} />
       {session && (
         <BuyerReservations
           buyerId={session.user.id}
