@@ -12,12 +12,17 @@ export interface PostListingFormState {
   contactNote: string;
 }
 
+/** The listing's location label: the municipality name when it is known, else "". */
+function labelFromLookup(lookup: PlaceLookup): string {
+  return lookup.status === "named" ? lookup.name : "";
+}
+
 export function toListingInput(form: PostListingFormState): ListingInput {
   return {
     eggCount: form.eggCount,
     unit: "each",
     pricePerEggCents: Math.round(Number(form.priceEuros || "0") * 100),
-    locationLabel: form.locationQuery,
+    locationLabel: labelFromLookup(form.placeLookup),
     note: "",
     contactNote: form.contactNote,
   };
