@@ -7,6 +7,7 @@ import {
   useBackgroundMapState,
 } from "@/features/shell/context/backgroundMap";
 import type { ListingNear } from "@/features/listings/types/listing";
+import { t } from "@/i18n/t";
 import { BUYER_RADIUS_M } from "@/lib/geo/constants";
 
 import BuyerTab from "./BuyerTab";
@@ -17,16 +18,23 @@ const {
   useListingsNearMock,
   useAppDialogMock,
   useBuyerReservationsMock,
+  reverseMunicipalityMock,
 } = vi.hoisted(() => ({
   useSessionMock: vi.fn(),
   useGeolocationMock: vi.fn(),
   useListingsNearMock: vi.fn(),
   useAppDialogMock: vi.fn(),
   useBuyerReservationsMock: vi.fn(),
+  reverseMunicipalityMock: vi.fn(),
 }));
 
 vi.mock("@/features/listings/hooks/useBuyerReservations", () => ({
   useBuyerReservations: useBuyerReservationsMock,
+}));
+
+vi.mock("@/features/location/services/geocodeApi", () => ({
+  reverseMunicipality: reverseMunicipalityMock,
+  searchPlace: vi.fn(),
 }));
 
 vi.mock("@/features/auth/hooks/useSession", () => ({
@@ -78,6 +86,8 @@ describe("BuyerTab", () => {
     useListingsNearMock.mockReset();
     useAppDialogMock.mockReset();
     useBuyerReservationsMock.mockReset();
+    reverseMunicipalityMock.mockReset();
+    reverseMunicipalityMock.mockResolvedValue("Uelzen");
     useBuyerReservationsMock.mockReturnValue({
       reservations: [],
       loading: false,
@@ -232,6 +242,48 @@ describe("BuyerTab", () => {
     useAppDialogMock.mockReturnValue({ ...base, open: null });
     rerender(renderWithProbe());
     expect(screen.getByTestId("selected-id")).toHaveTextContent("none");
+  });
+
+  it("shows the municipality name after a derive", async () => {
+    const requestLocation = vi.fn();
+    useGeolocationMock.mockReturnValue({
+      center: { lat: 52.52, lng: 13.405 },
+      loading: false,
+      geoGranted: true,
+      requestLocation,
+    });
+    useListingsNearMock.mockReturnValue({
+      listings: [],
+      loading: false,
+      error: false,
+    });
+
+    renderBuyerTab();
+
+    expect(await screen.findByText("Uelzen")).toBeInTheDocument();
+    expect(reverseMunicipalityMock).toHaveBeenCalledWith({
+      lat: 52.52,
+      lng: 13.405,
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: t("location.geolocate") }),
+    );
+    expect(requestLocation).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders no combobox and no place search", () => {
+    useListingsNearMock.mockReturnValue({
+      listings: [],
+      loading: false,
+      error: false,
+    });
+
+    renderBuyerTab();
+
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(
+      screen.queryByPlaceholderText(t("location.searchPlaceholder")),
+    ).toBeNull();
   });
 
   it("does not render the searchInstead copy", () => {
