@@ -22,6 +22,7 @@ export const strings = {
   "post.location.shortLabel": "Ort",
   "location.searchPlaceholder": "Ort suchen …",
   "location.noResults": "Keine Treffer.",
+  "location.unavailable": "Ort nicht ermittelbar.",
   "location.geolocate": "Standort vom Browser",
   "post.location.searching": "Suche läuft …",
   "post.location.confirm": "Diesen Ort bestätigen",
