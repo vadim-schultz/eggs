@@ -3,6 +3,8 @@ import { supabase } from "@/lib/supabaseClient";
 import type { ListingNear } from "@/features/listings/types/listing";
 import type { GeoPoint } from "@/features/browse/types/geo";
 
+import { isVisibleListing } from "./listingVisibility";
+
 /** Load listings within ``radiusM`` of ``center`` via the ``listings_near`` RPC. */
 export async function fetchListingsNear(
   center: GeoPoint,
@@ -16,5 +18,9 @@ export async function fetchListingsNear(
   if (error || !data) {
     return { error: true };
   }
-  return { listings: data as ListingNear[] };
+  return {
+    listings: (data as ListingNear[]).filter((row) =>
+      isVisibleListing(row, new Date()),
+    ),
+  };
 }

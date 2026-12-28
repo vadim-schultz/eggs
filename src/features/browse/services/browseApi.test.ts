@@ -20,7 +20,7 @@ describe("browseApi", () => {
   });
 
   it("calls listings_near with the given center and radius", async () => {
-    const listings = [{ id: "listing-1" }];
+    const listings = [listingRow({ id: "listing-1" })];
     rpcMock.mockResolvedValue({ data: listings, error: null });
 
     const result = await fetchListingsNear(center, 15000);
