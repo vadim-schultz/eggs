@@ -8,8 +8,8 @@ Open-question defaults in effect: O1 is 24 hours after posting (D12). O2 is `v0.
 
 | Chapter | Status | Commit | Local gate | Remote CI | Pull request |
 | --- | --- | --- | --- | --- | --- |
-| C1 Expiry guard | in progress (batch 1, worktree `/mnt/projects/eggs-worktrees/buyer-expiry-guard`) | - | - | not run (policy) | none (integrated locally) |
-| C2 Fixed 5 km radius | in progress (batch 1, worktree `/mnt/projects/eggs-worktrees/buyer-fixed-radius`) | - | - | not run (policy) | none (integrated locally) |
+| C1 Expiry guard | in progress. Red `7b077e9`, green `25f1428`, refactor `be573db` on the chapter branch. Gate failed once on `useListingsNear.test.ts` (D16). Fixing the fixture, then re-gate | `./ci.sh @ be573db`, exit 1 (before D16) | not run (policy) | none (integrated locally) |
+| C2 Fixed 5 km radius | done. Chapter commits `30953a4`, `9d00642`, `d598d25`; loop merge `40e7161` | `./ci.sh @ 40e7161`, exit 0 (68 files, 270 tests, build) | not run (policy) | none (integrated locally) |
 | C3 Current place (buyer) | pending (after C2) | - | - | not run (policy) | none (integrated locally) |
 | C4 Current place (seller) | pending (after C3) | - | - | not run (policy) | none (integrated locally) |
 | C5 Live schema parity | blocked (O3: the user runs `supabase db push`) | - | - | not applicable | none |

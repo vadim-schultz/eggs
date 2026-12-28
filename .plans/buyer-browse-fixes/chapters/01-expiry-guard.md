@@ -3,7 +3,7 @@ name: Chapter C1 - Expiry guard
 overview: "Buyer listing lookups drop expired, sold-out, and non-active rows before they reach the map."
 id: C1
 depends_on: []
-touches: ["src/features/browse/services/"]
+touches: ["src/features/browse/services/", "src/features/browse/hooks/useListingsNear.test.ts"]
 execution: chapter-implementer
 isProject: false
 ---
@@ -33,6 +33,7 @@ After this chapter, `fetchListingsNear` returns only rows that are active, have 
 
 - `src/features/browse/services/browseApi.ts`: filter the RPC rows with `isVisibleListing`.
 - `src/features/browse/services/browseApi.test.ts`: add the integration negative test.
+- `src/features/browse/hooks/useListingsNear.test.ts`: change the happy-path fixture to a visible `ListingNear` row. The assertion does not change (D16).
 
 **Do not edit:**
 
