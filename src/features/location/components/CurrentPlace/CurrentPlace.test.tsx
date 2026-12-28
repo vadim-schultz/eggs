@@ -4,9 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import CurrentPlace from "./CurrentPlace";
 
-function renderCurrentPlace(
-  props: Parameters<typeof CurrentPlace>[0],
-) {
+function renderCurrentPlace(props: Parameters<typeof CurrentPlace>[0]) {
   return render(
     <ChakraProvider value={defaultSystem}>
       <CurrentPlace {...props} />
