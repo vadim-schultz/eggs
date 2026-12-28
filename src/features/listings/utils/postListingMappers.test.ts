@@ -9,6 +9,7 @@ describe("postListingMappers", () => {
       unit: "dozen",
       priceEuros: "3.50",
       locationQuery: "Berlin",
+      placeLookup: { status: "idle" },
       pin: null,
       contactNote: "Hi",
     });
@@ -23,6 +24,7 @@ describe("postListingMappers", () => {
       unit: "each",
       priceEuros: "1",
       locationQuery: "Hamburg",
+      placeLookup: { status: "idle" },
       pin: null,
       contactNote: "Note",
     });
@@ -36,6 +38,7 @@ describe("postListingMappers", () => {
       unit: "each",
       priceEuros: "0.35",
       locationQuery: "Hamburg",
+      placeLookup: { status: "idle" },
       pin: null,
       contactNote: "Note",
     });
@@ -46,5 +49,41 @@ describe("postListingMappers", () => {
       lng: 2,
     } as Parameters<typeof toCreateListingArgs>[1]);
     expect(args.p_price_per_egg_cents).toBe(35);
+  });
+
+  it("takes the location label from a named place lookup", () => {
+    const input = toListingInput({
+      eggCount: 10,
+      unit: "each",
+      priceEuros: "1",
+      locationQuery: "",
+      placeLookup: { status: "named", name: "Uelzen" },
+      pin: null,
+      contactNote: "Note",
+    });
+
+    expect(input.locationLabel).toBe("Uelzen");
+  });
+
+  it("gives an empty location label when no name is known", () => {
+    const base = {
+      eggCount: 10,
+      unit: "each" as const,
+      priceEuros: "1",
+      locationQuery: "Uelzen",
+      pin: null,
+      contactNote: "Note",
+    };
+    const lookups = [
+      { status: "idle" as const },
+      { status: "loading" as const },
+      { status: "failed" as const },
+    ];
+
+    const labels = lookups.map(
+      (placeLookup) => toListingInput({ ...base, placeLookup }).locationLabel,
+    );
+
+    expect(labels).toEqual(["", "", ""]);
   });
 });

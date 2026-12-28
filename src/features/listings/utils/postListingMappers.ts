@@ -1,4 +1,5 @@
 import type { ConfirmedPin } from "@/features/location/types/place";
+import type { PlaceLookup } from "@/features/location/types/placeLookup";
 import type { ListingInput } from "@/features/listings/types/listingInput";
 
 export interface PostListingFormState {
@@ -6,6 +7,7 @@ export interface PostListingFormState {
   unit: "dozen" | "each";
   priceEuros: string;
   locationQuery: string;
+  placeLookup: PlaceLookup;
   pin: ConfirmedPin | null;
   contactNote: string;
 }

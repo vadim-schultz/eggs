@@ -12,6 +12,7 @@ const baseForm: PostListingFormState = {
   unit: "each",
   priceEuros: "",
   locationQuery: "",
+  placeLookup: { status: "idle" },
   pin: null,
   contactNote: "",
 };
