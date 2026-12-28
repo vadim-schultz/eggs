@@ -11,7 +11,6 @@ const baseForm: PostListingFormState = {
   eggCount: 5,
   unit: "each",
   priceEuros: "",
-  locationQuery: "",
   placeLookup: { status: "idle" },
   pin: null,
   contactNote: "",

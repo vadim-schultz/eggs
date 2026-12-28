@@ -6,7 +6,6 @@ export interface PostListingFormState {
   eggCount: number;
   unit: "dozen" | "each";
   priceEuros: string;
-  locationQuery: string;
   placeLookup: PlaceLookup;
   pin: ConfirmedPin | null;
   contactNote: string;
