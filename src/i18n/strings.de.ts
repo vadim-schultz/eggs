@@ -28,7 +28,7 @@ export const strings = {
     "Angebot konnte nicht veröffentlicht werden. Bitte versuche es erneut.",
   "post.errors.eggCount": "Die Anzahl muss größer als 0 sein.",
   "post.errors.priceCents": "Der Preis pro Ei darf nicht negativ sein.",
-  "post.errors.locationLabel": "Bitte gib einen Ort an.",
+  "post.errors.locationLabel": "Bitte ermittle deinen Ort.",
   "post.errors.contactNote": "Bitte gib einen Kontakthinweis an.",
   "home.heading": "Eier in deiner Nähe",
   "home.empty":
