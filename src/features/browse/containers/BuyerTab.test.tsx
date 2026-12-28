@@ -7,6 +7,7 @@ import {
   useBackgroundMapState,
 } from "@/features/shell/context/backgroundMap";
 import type { ListingNear } from "@/features/listings/types/listing";
+import { BUYER_RADIUS_M } from "@/lib/geo/constants";
 
 import BuyerTab from "./BuyerTab";
 
@@ -112,6 +113,37 @@ describe("BuyerTab", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("5 km")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Umkreis" })).toBeNull();
+  });
+
+  it("searches within the fixed 5 km radius", () => {
+    useListingsNearMock.mockReturnValue({
+      listings: [],
+      loading: false,
+      error: false,
+    });
+
+    renderBuyerTab();
+
+    expect(useListingsNearMock).toHaveBeenCalledWith(
+      expect.anything(),
+      BUYER_RADIUS_M,
+    );
+  });
+
+  it("renders no radius control or Umkreis label", () => {
+    useListingsNearMock.mockReturnValue({
+      listings: [],
+      loading: false,
+      error: false,
+    });
+
+    renderBuyerTab();
+
+    expect(screen.queryByRole("slider")).toBeNull();
+    expect(
+      document.querySelector('[data-scope="slider"]'),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Umkreis")).toBeNull();
   });
 
   it("does not render listing cards or ResultsGrid in the panel", () => {
