@@ -18,9 +18,10 @@ export async function fetchListingsNear(
   if (error || !data) {
     return { error: true };
   }
+  const now = new Date();
   return {
     listings: (data as ListingNear[]).filter((row) =>
-      isVisibleListing(row, new Date()),
+      isVisibleListing(row, now),
     ),
   };
 }
