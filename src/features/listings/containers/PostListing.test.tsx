@@ -4,10 +4,9 @@ import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 
 import PostListing from "./PostListing";
 
-const { rpcMock, searchPlaceMock, reverseGeocodeMock } = vi.hoisted(() => ({
+const { rpcMock, reverseMunicipalityMock } = vi.hoisted(() => ({
   rpcMock: vi.fn(),
-  searchPlaceMock: vi.fn(),
-  reverseGeocodeMock: vi.fn(),
+  reverseMunicipalityMock: vi.fn(),
 }));
 
 vi.mock("@/lib/supabaseClient", () => ({
@@ -15,9 +14,10 @@ vi.mock("@/lib/supabaseClient", () => ({
 }));
 
 vi.mock("@/features/location/services/geocodeApi", () => ({
-  searchPlace: searchPlaceMock,
-  reverseGeocode: reverseGeocodeMock,
+  reverseMunicipality: reverseMunicipalityMock,
 }));
+
+const UELZEN_POINT = { lat: 52.9, lng: 10.56 };
 
 function stubGeolocation(position: { lat: number; lng: number } | null) {
   Object.defineProperty(globalThis.navigator, "geolocation", {
@@ -44,26 +44,21 @@ function renderPostListing(onCreated = vi.fn()) {
   );
 }
 
-async function confirmLocation(query = "Berlin") {
-  searchPlaceMock.mockResolvedValue([
-    { label: "Berlin, Germany", lat: 52.52, lng: 13.405 },
-  ]);
-  fireEvent.change(screen.getByPlaceholderText("Ort suchen …"), {
-    target: { value: query },
-  });
+/** Derive the device place: the position is UELZEN_POINT and its name is ``name``. */
+async function deriveLocation(name: string | null = "Uelzen") {
+  stubGeolocation(UELZEN_POINT);
+  reverseMunicipalityMock.mockResolvedValue(name);
+  fireEvent.click(screen.getByRole("button", { name: "Standort vom Browser" }));
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(500);
+    await vi.advanceTimersByTimeAsync(0);
   });
-  expect(searchPlaceMock).toHaveBeenCalledWith(query);
-  fireEvent.click(screen.getByText("Berlin, Germany"));
 }
 
 describe("PostListing", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     rpcMock.mockReset();
-    searchPlaceMock.mockReset();
-    reverseGeocodeMock.mockReset();
+    reverseMunicipalityMock.mockReset();
   });
 
   afterEach(() => {
@@ -81,7 +76,7 @@ describe("PostListing", () => {
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
     ).toBeDisabled();
 
-    await confirmLocation();
+    await deriveLocation();
 
     expect(
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
@@ -90,7 +85,7 @@ describe("PostListing", () => {
 
   it("shows the field validation message from validateListingInput", async () => {
     renderPostListing();
-    await confirmLocation();
+    await deriveLocation();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
@@ -121,7 +116,7 @@ describe("PostListing", () => {
     fireEvent.change(screen.getByLabelText("Kontakthinweis für Käufer"), {
       target: { value: "Ring the bell" },
     });
-    await confirmLocation("Berlin");
+    await deriveLocation("Uelzen");
 
     fireEvent.click(
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
@@ -134,9 +129,9 @@ describe("PostListing", () => {
       p_egg_count: 1,
       p_unit: "each",
       p_price_per_egg_cents: 400,
-      p_lat: 52.52,
-      p_lng: 13.405,
-      p_location_label: "Berlin, Germany",
+      p_lat: 52.9,
+      p_lng: 10.56,
+      p_location_label: "Uelzen",
       p_note: null,
       p_contact_note: "Ring the bell",
     });
@@ -144,7 +139,7 @@ describe("PostListing", () => {
     expect(screen.getByTestId("egg-burst")).toBeInTheDocument();
   });
 
-  it("renders price in KeyValueRow and Ort row like buyer search", () => {
+  it("renders price in KeyValueRow and Ort row with the target icon", () => {
     renderPostListing();
 
     const rows = screen.getAllByTestId("key-value-row");
@@ -159,8 +154,9 @@ describe("PostListing", () => {
     const ortRows = rows.filter((row) => within(row).queryByText("Ort"));
     expect(ortRows).toHaveLength(1);
     expect(
-      within(ortRows[0]).getByPlaceholderText("Ort suchen …"),
+      within(ortRows[0]).getByRole("button", { name: "Standort vom Browser" }),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("does not render Stück/Dutzend unit chips on the post form", () => {
@@ -192,7 +188,7 @@ describe("PostListing", () => {
     fireEvent.change(screen.getByLabelText("Kontakthinweis für Käufer"), {
       target: { value: "Ring the bell" },
     });
-    await confirmLocation("Berlin");
+    await deriveLocation("Uelzen");
 
     fireEvent.click(
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
@@ -210,25 +206,12 @@ describe("PostListing", () => {
     expect(screen.queryByTestId("egg-burst")).not.toBeInTheDocument();
   });
 
-  it("fills the Ort field and enables submit via the locate button", async () => {
-    stubGeolocation({ lat: 52.52, lng: 13.405 });
-    reverseGeocodeMock.mockResolvedValue({
-      label: "Berlin, Germany",
-      lat: 52.52,
-      lng: 13.405,
-    });
+  it("shows the derived town name and enables submit via the locate button", async () => {
     renderPostListing();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Standort vom Browser" }),
-    );
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
-    });
+    await deriveLocation("Uelzen");
 
-    expect(screen.getByPlaceholderText("Ort suchen …")).toHaveValue(
-      "Berlin, Germany",
-    );
+    expect(screen.getByText("Uelzen")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
     ).toBeEnabled();
@@ -245,7 +228,7 @@ describe("PostListing", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    expect(screen.getByPlaceholderText("Ort suchen …")).toHaveValue("");
+    expect(screen.queryByText("Ort nicht ermittelbar.")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Angebot veröffentlichen" }),
     ).toBeDisabled();
