@@ -1,6 +1,6 @@
 import type { PostListingFormState } from "@/features/listings/utils/postListingMappers";
+import { reverseMunicipality } from "@/features/location/services/geocodeApi";
 import { readPosition } from "@/features/location/services/readPosition";
-import { reverseGeocode } from "@/features/location/services/geocodeApi";
 import type { ConfirmedPin } from "@/features/location/types/place";
 
 type FieldChange = <K extends keyof PostListingFormState>(
@@ -8,13 +8,18 @@ type FieldChange = <K extends keyof PostListingFormState>(
   value: PostListingFormState[K],
 ) => void;
 
+/** Set the pin, then its place: loading first, then named or failed. */
 async function applyPosition(point: ConfirmedPin, onFieldChange: FieldChange) {
+  onFieldChange("placeLookup", { status: "loading" });
   onFieldChange("pin", point);
-  const place = await reverseGeocode(point).catch(() => null);
-  if (place) onFieldChange("locationQuery", place.label);
+  const name = await reverseMunicipality(point).catch(() => null);
+  onFieldChange(
+    "placeLookup",
+    name ? { status: "named", name } : { status: "failed" },
+  );
 }
 
-/** Returns a handler that fills the post form's Ort from the browser position. */
+/** Returns a handler that sets the post form's place from the browser position. */
 export function useSellerGeolocate(onFieldChange: FieldChange) {
   return () =>
     readPosition(
