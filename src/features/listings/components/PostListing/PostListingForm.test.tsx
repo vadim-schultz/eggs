@@ -28,6 +28,7 @@ function renderForm(form: PostListingFormState = baseForm) {
         onFieldChange={vi.fn()}
         onSubmit={vi.fn<(event: FormEvent) => void>()}
         onRequestGeolocation={vi.fn()}
+        canSubmit={false}
       />
     </ChakraProvider>,
   );

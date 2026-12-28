@@ -22,6 +22,7 @@ export interface PostListingFormProps {
   ) => void;
   onSubmit: (event: FormEvent) => void;
   onRequestGeolocation: () => void;
+  canSubmit: boolean;
 }
 
 function cartonHintFor(priceEuros: string): string | null {
@@ -43,6 +44,7 @@ export default function PostListingForm({
   onFieldChange,
   onSubmit,
   onRequestGeolocation,
+  canSubmit,
 }: PostListingFormProps) {
   const cartonHint = cartonHintFor(form.priceEuros);
 
@@ -112,7 +114,7 @@ export default function PostListingForm({
 
         {submitError && <Text color="fg.error">{t("post.submitError")}</Text>}
 
-        <Button type="submit" disabled={!form.pin || submitting}>
+        <Button type="submit" disabled={!canSubmit || submitting}>
           {t("post.submit")}
         </Button>
       </Stack>
